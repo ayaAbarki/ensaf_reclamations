@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from flask import Flask, jsonify
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import db
 from .admin import bp as admin_bp
@@ -33,6 +34,12 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+
+    # Derrière Nginx, l'adresse vue par Flask est celle de Nginx. On fait confiance
+    # à UN seul proxy (x_for=1) pour retrouver la vraie IP du client, et seulement
+    # si TRUST_PROXY=1 : sans proxy, ces en-têtes seraient falsifiables par le client.
+    if os.environ.get("TRUST_PROXY") == "1":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     db.init_app(app)
     app.cli.add_command(create_admin)

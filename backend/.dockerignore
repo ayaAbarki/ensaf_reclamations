@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+tests/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.pylintrc
+requirements-dev.txt
+.env
+Dockerfile
+.dockerignore
